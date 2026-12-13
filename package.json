@@ -1,0 +1,17 @@
+{
+  "name": "goespay-whatsapp-bot",
+  "version": "1.0.0",
+  "description": "Bot WhatsApp GOESPAY : reçoit les messages via Bird, répond avec Claude.",
+  "type": "module",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0"
+  }
+}
