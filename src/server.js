@@ -66,8 +66,16 @@ function main() {
   const config = loadConfig();
   const missing = missingSecrets(config);
   if (missing.length) {
-    console.error(`Variables manquantes : ${missing.join(", ")}. Ajoutez-les dans l'hébergeur puis redémarrez.`);
-    process.exit(1);
+    // Sans clés, le service reste en ligne mais ne traite aucun message, en attendant la configuration.
+    console.error(`Variables manquantes : ${missing.join(", ")}. Ajoutez-les dans l'hébergeur : le service redémarrera seul.`);
+    http
+      .createServer((req, res) => {
+        const status = req.method === "GET" ? 200 : 503;
+        res.writeHead(status, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ ok: false, mode: "en attente de configuration", variables_manquantes: missing }));
+      })
+      .listen(config.port, () => console.info(`Bot GOESPAY en attente de configuration sur le port ${config.port}.`));
+    return;
   }
   const here = path.dirname(fileURLToPath(import.meta.url));
   const systemPrompt = readFileSync(path.join(here, "..", "prompts", "consignes-et-faq.md"), "utf8");
